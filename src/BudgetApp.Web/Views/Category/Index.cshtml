@@ -21,50 +21,87 @@
     var nextUrl = UrlFor(nextPage);
 }
 
+<style>
+    .category-table {
+        background-color: #ffffff;
+    }
+
+    .category-action-button {
+        background: #ffffff;
+        color: #0d6efd;
+        border: 1px solid #d8e6ff;
+        border-radius: 999px;
+        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.12);
+        font-weight: 600;
+        padding: 0.6rem 1rem;
+        transition: transform 0.1s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out;
+    }
+
+    .category-action-button:hover {
+        background-color: #f8fbff;
+        color: #0b5ed7;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(13, 110, 253, 0.16);
+    }
+
+    .category-action-button:focus {
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.18);
+    }
+
+    .category-table thead tr {
+        background-color: #f8f9fb;
+        border-bottom: 1px solid #e9ecef;
+    }
+</style>
+
 <div id="indexPage">
-    <h1>Categories</h1>
-
-    <div class="row g-2 align-items-end">
-        <div class="col-auto ms-auto">
-            <button type="button" class="btn btn-primary" data-toggle="create-category-modal"
-                    data-bs-target="#createCategoryModal" data-url="@Url.Action("Create", "Category")">Add Category
-            </button>
-        </div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Categories</h1>
+        <button type="button" class="btn category-action-button d-inline-flex align-items-center gap-2"
+                data-toggle="create-category-modal"
+                data-bs-target="#createCategoryModal" data-url="@Url.Action("Create", "Category")">
+            <i class="bi bi-plus-lg"></i> Add Category
+        </button>
     </div>
-    <br/>
 
-    <table class="table table-hover table-striped table-bordered rounded-3 overflow-hidden">
-        <thead class="text-center">
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Categories)
-            </th>
-            <th>
-                Actions
-            </th>
-        </tr>
-        </thead>
-        <tbody class="text-center">
-        @foreach (var category in Model.Categories)
-        {
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <table class="table table-hover align-middle mb-0 category-table">
+            <thead>
             <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => category.Name)
-                </td>
-                <td>
-                    <button class="btn btn-info" data-toggle="edit-category-modal" data-bs-target="#editModal"
-                            data-url="@Url.Action("Edit", "Category", new { id = category.Id })"><i
-                            class="bi bi-pencil-square"></i>
-                    </button>
-                    <button class="btn btn-danger" data-toggle="delete-category-modal" data-bs-target="#deleteModal"
-                            data-url="@Url.Action("Delete", "Category", new { id = category.Id })"><i
-                            class="bi bi-trash"></i>
-                    </button>
-                </td>
+                <th class="ps-4 py-3 text-uppercase small fw-semibold text-muted">
+                    @Html.DisplayNameFor(model => model.Categories)
+                </th>
+                <th class="pe-4 py-3 text-uppercase small fw-semibold text-muted text-end" style="width: 1%">
+                    Actions
+                </th>
             </tr>
-        }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+            @foreach (var category in Model.Categories)
+            {
+                <tr>
+                    <td class="ps-4 py-3 fw-medium">
+                        @Html.DisplayFor(modelItem => category.Name)
+                    </td>
+                    <td class="pe-4 py-3 text-end text-nowrap">
+                        <button class="btn btn-sm btn-light border rounded-circle p-2 lh-1"
+                                title="Edit"
+                                data-toggle="edit-category-modal" data-bs-target="#editModal"
+                                data-url="@Url.Action("Edit", "Category", new { id = category.Id })">
+                            <i class="bi bi-pencil-square text-primary"></i>
+                        </button>
+                        <button class="btn btn-sm btn-light border rounded-circle p-2 lh-1 ms-1"
+                                title="Delete"
+                                data-toggle="delete-category-modal" data-bs-target="#deleteModal"
+                                data-url="@Url.Action("Delete", "Category", new { id = category.Id })">
+                            <i class="bi bi-trash text-danger"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 
     @if (total > 1)
     {
