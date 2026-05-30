@@ -26,9 +26,18 @@
 }
 
 <div id="indexPage">
-    <h1>Transaction History</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Transaction History</h1>
 
-    <form asp-controller="Transaction" asp-action="Index" method="get">
+        <button type="button" class="btn transaction-action-button d-inline-flex align-items-center gap-2"
+                data-toggle="create-transaction-modal"
+                data-bs-target="#createTransactionModal"
+                data-url="@Url.Action("Create", "Transaction")">
+            <i class="bi bi-plus-lg"></i> Add Transaction
+        </button>
+    </div>
+
+    <form asp-controller="Transaction" asp-action="Index" method="get" class="mb-4">
         <div class="row g-2 align-items-end">
             <div class="col-auto">
                 <label class="form-label">Category</label>
@@ -57,71 +66,74 @@
                 <input type="submit" value="Filter" class="btn btn-primary"/>
                 <a href="@Url.Action("Index", "Transaction")" class="btn btn-secondary">Reset</a>
             </div>
-            <div class="col-auto ms-auto">
-                <button type="button" class="btn btn-primary" data-toggle="create-transaction-modal"
-                        data-bs-target="#createTransactionModal"
-                        data-url="@Url.Action("Create", "Transaction")">Add Transaction
-                </button>
-            </div>
         </div>
     </form>
-    <br/>
 
-    <table class="table table-hover table-striped table-bordered rounded-3 overflow-hidden">
-        <thead class="text-center">
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Transactions.FirstOrDefault().Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Transactions.FirstOrDefault().Amount)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Transactions.FirstOrDefault().Category)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Transactions.FirstOrDefault().Date)
-            </th>
-            <th style="width: 15%">
-                Actions
-            </th>
-        </tr>
-        </thead>
-        <tbody class="text-center">
-        @foreach (var transaction in Model.Transactions)
-        {
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <table class="table table-hover align-middle mb-0 transaction-table">
+            <thead>
             <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => transaction.Name)
-                </td>
-                <td class="@(transaction.Amount > 0 ? "text-success" : "text-danger")">
-                    @Html.DisplayFor(modelItem => transaction.Amount)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => transaction.Category.Name)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => transaction.Date)
-                </td>
-                <td>
-                    <button class="btn btn-info" data-toggle="edit-transaction-modal"
-                            data-bs-target="#editTransactionModal"
-                            data-url="@Url.Action("Edit", "Transaction", new { id = transaction.Id })"><i
-                            class="bi bi-pencil-square"></i>
-                    </button>
-                    <button class="btn btn-success" data-toggle="transaction-detail-modal" data-bs-target="#detailModal"
-                            data-url="@Url.Action("Details", "Transaction", new { id = transaction.Id })"><i
-                            class="bi bi-info-circle"></i>
-                    </button>
-                    <button class="btn btn-danger" data-toggle="delete-transaction-modal" data-bs-target="#deleteModal"
-                            data-url="@Url.Action("Delete", "Transaction", new { id = transaction.Id })"><i
-                            class="bi bi-trash"></i>
-                    </button>
-                </td>
+                <th class="ps-4 py-3 text-uppercase small fw-semibold text-muted">
+                    @Html.DisplayNameFor(model => model.Transactions.FirstOrDefault().Name)
+                </th>
+                <th class="py-3 text-uppercase small fw-semibold text-muted">
+                    @Html.DisplayNameFor(model => model.Transactions.FirstOrDefault().Amount)
+                </th>
+                <th class="py-3 text-uppercase small fw-semibold text-muted">
+                    @Html.DisplayNameFor(model => model.Transactions.FirstOrDefault().Category)
+                </th>
+                <th class="py-3 text-uppercase small fw-semibold text-muted">
+                    @Html.DisplayNameFor(model => model.Transactions.FirstOrDefault().Date)
+                </th>
+                <th class="pe-4 py-3 text-uppercase small fw-semibold text-muted text-end" style="width: 1%">
+                    Actions
+                </th>
             </tr>
-        }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+            @foreach (var transaction in Model.Transactions)
+            {
+                <tr>
+                    <td class="ps-4 py-3 fw-medium">
+                        @Html.DisplayFor(modelItem => transaction.Name)
+                    </td>
+                    <td class="py-3 fw-semibold @(transaction.Amount > 0 ? "text-success" : "text-danger")">
+                        @Html.DisplayFor(modelItem => transaction.Amount)
+                    </td>
+                    <td class="py-3">
+                        @Html.DisplayFor(modelItem => transaction.Category.Name)
+                    </td>
+                    <td class="py-3">
+                        @Html.DisplayFor(modelItem => transaction.Date)
+                    </td>
+                    <td class="pe-4 py-3 text-end text-nowrap">
+                        <button class="btn btn-sm btn-light border rounded-circle p-2 lh-1"
+                                title="Edit"
+                                data-toggle="edit-transaction-modal"
+                                data-bs-target="#editTransactionModal"
+                                data-url="@Url.Action("Edit", "Transaction", new { id = transaction.Id })">
+                            <i class="bi bi-pencil-square text-primary"></i>
+                        </button>
+                        <button class="btn btn-sm btn-light border rounded-circle p-2 lh-1 ms-1"
+                                title="Details"
+                                data-toggle="transaction-detail-modal"
+                                data-bs-target="#detailModal"
+                                data-url="@Url.Action("Details", "Transaction", new { id = transaction.Id })">
+                            <i class="bi bi-info-circle text-success"></i>
+                        </button>
+                        <button class="btn btn-sm btn-light border rounded-circle p-2 lh-1 ms-1"
+                                title="Delete"
+                                data-toggle="delete-transaction-modal"
+                                data-bs-target="#deleteModal"
+                                data-url="@Url.Action("Delete", "Transaction", new { id = transaction.Id })">
+                            <i class="bi bi-trash text-danger"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 
     @if (total > 1)
     {
@@ -147,6 +159,68 @@
         </nav>
     }
 </div>
+
+<style>
+    .transaction-table {
+        background-color: #ffffff;
+    }
+
+    .transaction-action-button {
+        background: #ffffff;
+        color: #0d6efd;
+        border: 1px solid #d8e6ff;
+        border-radius: 999px;
+        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.12);
+        font-weight: 600;
+        padding: 0.6rem 1rem;
+        transition: transform 0.1s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out;
+    }
+
+    .transaction-action-button:hover {
+        background-color: #f8fbff;
+        color: #0b5ed7;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(13, 110, 253, 0.16);
+    }
+
+    .transaction-action-button:focus {
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.18);
+    }
+
+    .transaction-table thead tr {
+        background-color: #f8f9fb;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .transaction-table thead th {
+        letter-spacing: 0.04em;
+        font-size: 0.75rem;
+        border-bottom: 0;
+    }
+
+    .transaction-table tbody tr {
+        border-top: 1px solid #f1f3f5;
+        transition: background-color 0.15s ease-in-out;
+    }
+
+    .transaction-table tbody tr:first-child {
+        border-top: 0;
+    }
+
+    .transaction-table tbody tr:hover {
+        background-color: #f8fbff;
+    }
+
+    .transaction-table .btn-light {
+        background-color: #ffffff;
+        transition: transform 0.1s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+
+    .transaction-table .btn-light:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+</style>
 
 <div id="createTransactionModalPlaceholder"></div>
 <div id="detailTransactionModalPlaceholder"></div>
