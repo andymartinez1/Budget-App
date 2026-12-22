@@ -21,7 +21,7 @@ awareness and make informed decisions about your budget.
 
 ### Prerequisites
 
-- .NET 10
+- .NET 11
 - MSSQL Local Database
 
 ### Configuration
@@ -73,5 +73,5 @@ awareness and make informed decisions about your budget.
 
 - ASP.NET Core MVC
 - Identity
-- .NET 10
+- .NET 11
 - MSSQL LocalDB 
