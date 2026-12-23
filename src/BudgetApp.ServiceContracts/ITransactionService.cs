@@ -3,4 +3,7 @@ using BudgetApp.Models;
 
 namespace BudgetApp.ServiceContracts;
 
-public interface ITransactionService : ICrudService<Transaction, TransactionViewModel, int> { }
+public interface ITransactionService : ICrudService<Transaction, TransactionViewModel, int>
+{
+    Task<MonthlySummaryViewModel> GetMonthlySummaryAsync(DateTime date);
+}

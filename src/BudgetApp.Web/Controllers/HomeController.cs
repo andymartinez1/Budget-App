@@ -1,22 +1,19 @@
 ﻿using System.Diagnostics;
 using BudgetApp.Models;
+using BudgetApp.ServiceContracts;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BudgetApp.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ITransactionService transactions) : Controller
 {
-    private readonly ILogger<HomeController> _logger;
-
-    public HomeController(ILogger<HomeController> logger)
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<IActionResult> Index()
     {
-        _logger = logger;
-    }
+        if (User.Identity?.IsAuthenticated != true)
+            return View();
 
-    // GET
-    public IActionResult Index()
-    {
-        return View();
+        return View(await transactions.GetMonthlySummaryAsync(DateTime.Today));
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

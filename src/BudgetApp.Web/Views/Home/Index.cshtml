@@ -1,9 +1,42 @@
-﻿@{
-    ViewData["Title"] = "Welcome";
+@model MonthlySummaryViewModel
+
+@{
+    ViewData["Title"] = Model is null ? "Welcome" : "Monthly summary";
     Layout = "_Layout";
 }
 
-
-<div class="center-fixed">
-    <h1><img src="images/bank.png"/>BudgetApp</h1>
-</div>
+<section class="home-card text-center" aria-labelledby="home-title">
+    <img class="home-piggy" src="~/images/bank.png" alt=""/>
+    @if (Model is null)
+    {
+        <h1 id="home-title">Welcome to <span>BudgetApp</span></h1>
+        <p class="home-intro">Track your income, manage expenses, and stay on top of your finances.</p>
+        <div class="home-actions">
+            <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Get Started</a>
+            <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login">Log In</a>
+        </div>
+    }
+    else
+    {
+        <h1 id="home-title">@Model.Month.ToString("MMMM yyyy")</h1>
+        <p class="home-intro">Shared budget summary</p>
+        <dl class="home-totals">
+            <div>
+                <dt>Income</dt>
+                <dd class="text-success">@Model.Income.ToString("C2")</dd>
+            </div>
+            <div>
+                <dt>Expenses</dt>
+                <dd class="text-danger">@Model.Expenses.ToString("C2")</dd>
+            </div>
+            <div>
+                <dt>Net cash flow</dt>
+                <dd>@Model.Net.ToString("C2")</dd>
+            </div>
+        </dl>
+        <div class="home-actions">
+            <a class="btn btn-primary" asp-controller="Transaction" asp-action="Index">View Transactions</a>
+            <a class="btn btn-outline-primary" asp-controller="Category" asp-action="Index">Manage Categories</a>
+        </div>
+    }
+</section>

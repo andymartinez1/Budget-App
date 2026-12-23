@@ -56,6 +56,23 @@ public class TransactionService : ITransactionService
         return transaction;
     }
 
+    public async Task<MonthlySummaryViewModel> GetMonthlySummaryAsync(DateTime date)
+    {
+        var start = new DateTime(date.Year, date.Month, 1);
+        var end = start.AddMonths(1);
+        var totals = await _context.Transactions
+            .Where(t => t.Date >= start && t.Date < end)
+            .GroupBy(t => 1)
+            .Select(group => new
+            {
+                Income = group.Sum(t => t.Amount > 0 ? t.Amount : 0m),
+                Expenses = group.Sum(t => t.Amount < 0 ? -t.Amount : 0m),
+            })
+            .SingleOrDefaultAsync();
+
+        return new MonthlySummaryViewModel(start, totals?.Income ?? 0m, totals?.Expenses ?? 0m);
+    }
+
     public async Task<List<Transaction>> GetAllAsync()
     {
         return await _context.Transactions.Include(t => t.Category).AsNoTracking().ToListAsync();
