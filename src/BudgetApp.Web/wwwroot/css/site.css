@@ -36,6 +36,25 @@ body {
     min-height: 100%;
 }
 
+.app-navbar {
+    background: #142840;
+    --bs-navbar-padding-y: 0.75rem;
+}
+
+.app-navbar .navbar-brand i {
+    color: #5eead4;
+}
+
+.app-navbar .nav-link {
+    padding-inline: 0.875rem;
+    border-radius: 0.65rem;
+    font-weight: 500;
+}
+
+.app-navbar .nav-link:is(:hover, :focus-visible) {
+    background: rgb(255 255 255 / 12%);
+}
+
 /* Let the home page grow with the content and the expanded mobile menu. */
 body:has(.home-card) {
     display: flex;
