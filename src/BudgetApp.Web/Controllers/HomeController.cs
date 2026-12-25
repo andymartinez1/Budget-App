@@ -7,6 +7,10 @@ namespace BudgetApp.Controllers;
 
 public class HomeController(ITransactionService transactions) : Controller
 {
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+    [HttpGet("/loan-calculator")]
+    public IActionResult LoanCalculator() => View();
+
     [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Index()
     {

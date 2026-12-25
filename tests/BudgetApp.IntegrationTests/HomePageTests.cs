@@ -99,6 +99,18 @@ public class HomePageTests : IClassFixture<CustomWebApplicationFactory<Program>>
         Assert.Equal(-4.50m, summary.Net);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LoanCalculatorIsPublic(bool signedIn)
+    {
+        using var app = CreateApp(signedIn ? TestAuthHandler.AuthenticationScheme : IdentityConstants.ApplicationScheme);
+        using var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var html = await client.GetStringAsync("/loan-calculator");
+        Assert.Contains("Loan amount", html);
+        Assert.Contains("Monthly payment", html);
+    }
+
     private WebApplicationFactory<Program> CreateApp(string scheme) =>
         _factory.WithWebHostBuilder(builder =>
             builder.ConfigureTestServices(services =>
