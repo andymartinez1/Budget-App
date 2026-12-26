@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using BudgetApp.Models;
 using BudgetApp.ServiceContracts;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +9,15 @@ public class HomeController(ITransactionService transactions) : Controller
 {
     [Microsoft.AspNetCore.Authorization.AllowAnonymous]
     [HttpGet("/loan-calculator")]
-    public IActionResult LoanCalculator() => View();
+    public IActionResult LoanCalculator([FromQuery] LoanCalculatorViewModel model)
+    {
+        if (!Request.Query.ContainsKey(nameof(model.Amount)))
+            ModelState.Clear();
+        else if (ModelState.IsValid)
+            model.Calculate();
+
+        return View(model);
+    }
 
     [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Index()

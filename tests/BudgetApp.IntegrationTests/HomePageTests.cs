@@ -109,6 +109,29 @@ public class HomePageTests : IClassFixture<CustomWebApplicationFactory<Program>>
         var html = await client.GetStringAsync("/loan-calculator");
         Assert.Contains("Loan amount", html);
         Assert.Contains("Monthly payment", html);
+        Assert.DoesNotContain("validation-summary-errors", html);
+    }
+
+    [Fact]
+    public async Task MissingRateDoesNotProduceAZeroInterestPayment()
+    {
+        using var client = _factory.CreateClient();
+        var html = await client.GetStringAsync("/loan-calculator?Amount=12000&Term=1");
+        Assert.Contains("validation-summary-errors", html);
+        Assert.DoesNotContain("$1,000.00", html);
+    }
+
+    [Theory]
+    [InlineData("25,000", "6.5", "5", "$489.15")]
+    [InlineData("12000", "0", "1", "$1,000.00")]
+    [InlineData("100", "-1", "5", "Enter a non-negative annual interest rate.")]
+    [InlineData("100", "5", "0", "Enter a positive number of years.")]
+    public async Task LoanCalculatorRendersResultForGuests(string amount, string rate, string term, string expected)
+    {
+        using var app = CreateApp(IdentityConstants.ApplicationScheme);
+        using var client = app.CreateClient();
+        var html = await client.GetStringAsync($"/loan-calculator?Amount={amount}&Rate={rate}&Term={term}");
+        Assert.Contains(expected, html);
     }
 
     private WebApplicationFactory<Program> CreateApp(string scheme) =>

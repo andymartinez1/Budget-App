@@ -1,31 +1,34 @@
+@model LoanCalculatorViewModel
 @{
     ViewData["Title"] = "Loan Calculator";
 }
 
 <div class="row justify-content-center py-3 py-md-5">
     <div class="col-md-9 col-lg-7 col-xl-6">
-        <section class="bg-white text-dark rounded-4 shadow p-4 p-md-5">
-            <h1 class="h3 fw-bold mb-4">Loan calculator</h1>
+        <form method="get" asp-action="LoanCalculator" class="bg-white text-dark rounded-4 shadow p-4 p-md-5">
+            <h1 class="h3 fw-bold mb-4">Loan Calculator</h1>
             <label class="form-label" for="amount">Loan amount</label>
             <div class="input-group mb-3">
                 <span class="input-group-text" id="amount-unit">$</span>
-                <input id="amount" class="form-control" inputmode="decimal" placeholder="25,000" aria-describedby="amount-unit" />
+                <input id="amount" name="Amount" value="@Context.Request.Query["Amount"]" required class="form-control" inputmode="decimal" placeholder="25,000" aria-describedby="amount-unit" />
             </div>
             <label class="form-label" for="rate">Annual interest rate</label>
             <div class="input-group mb-3">
-                <input id="rate" class="form-control" inputmode="decimal" placeholder="6.5" aria-describedby="rate-unit" />
+                <input id="rate" name="Rate" value="@Context.Request.Query["Rate"]" required class="form-control" inputmode="decimal" placeholder="6.5" aria-describedby="rate-unit" />
                 <span class="input-group-text" id="rate-unit">%</span>
             </div>
             <label class="form-label" for="term">Loan term</label>
             <div class="input-group mb-3">
-                <input id="term" class="form-control" inputmode="numeric" placeholder="5" aria-describedby="term-unit" />
+                <input id="term" name="Term" value="@Context.Request.Query["Term"]" required class="form-control" inputmode="numeric" placeholder="5" aria-describedby="term-unit" />
                 <span class="input-group-text" id="term-unit">years</span>
             </div>
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <button type="submit" class="btn btn-primary w-100">Calculate</button>
             <div class="border-top mt-4 pt-3 d-flex justify-content-between align-items-center">
                 <span class="fw-medium">Monthly payment</span>
-                <span class="fs-4 fw-bold">&mdash;</span>
+                <span class="fs-4 fw-bold">@(Model.MonthlyPayment?.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) ?? "—")</span>
             </div>
-            <small class="text-secondary">Preview only. Calculations are not available yet.</small>
-        </section>
+            <small class="text-secondary">Fixed-rate principal and interest only.</small>
+        </form>
     </div>
 </div>
