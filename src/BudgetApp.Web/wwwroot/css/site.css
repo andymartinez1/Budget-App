@@ -37,22 +37,42 @@ body {
 }
 
 .app-navbar {
-    background: #142840;
-    --bs-navbar-padding-y: 0.75rem;
+    --bs-navbar-nav-link-padding-x: 0.875rem;
+    background: linear-gradient(110deg, #101e37, #103849);
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: 1.25rem;
+    box-shadow: 0 8px 24px rgb(9 32 60 / 20%);
 }
 
 .app-navbar .navbar-brand i {
-    color: #5eead4;
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.75rem;
+    background: #5eead4;
+    color: #102d40;
 }
 
 .app-navbar .nav-link {
     padding-inline: 0.875rem;
+    font-size: 0.9375rem;
     border-radius: 0.65rem;
     font-weight: 500;
 }
 
 .app-navbar .nav-link:is(:hover, :focus-visible) {
     background: rgb(255 255 255 / 12%);
+}
+
+.app-navbar .register-link {
+    color: #102d40;
+    background: #5eead4;
+    font-weight: 700;
+}
+
+.app-navbar .register-link:is(:hover, :focus-visible) {
+    background: #99f6e4;
 }
 
 /* Let the home page grow with the content and the expanded mobile menu. */
@@ -70,7 +90,7 @@ body:has(.home-card) {
     margin-bottom: 0;
 }
 
-.wrapper:has(.home-card) > .container {
+.wrapper > .container:has(.home-card) {
     margin-block: auto;
     padding-block: 1.5rem;
 }
