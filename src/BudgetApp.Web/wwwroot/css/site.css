@@ -36,6 +36,19 @@ body {
     min-height: 100%;
 }
 
+.btn-add {
+    --bs-btn-bg: #102d40;
+    --bs-btn-hover-bg: #103849;
+    --bs-btn-border-radius: 0.75rem;
+    --bs-btn-font-weight: 600;
+    padding: 0.6rem 1rem;
+    box-shadow: 0 4px 12px rgb(9 32 60 / 18%);
+}
+
+.btn-add i {
+    color: #5eead4;
+}
+
 .app-navbar {
     --bs-navbar-nav-link-padding-x: 0.875rem;
     background: linear-gradient(110deg, #101e37, #103849);

@@ -26,28 +26,6 @@
         background-color: #ffffff;
     }
 
-    .category-action-button {
-        background: #ffffff;
-        color: #0d6efd;
-        border: 1px solid #d8e6ff;
-        border-radius: 999px;
-        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.12);
-        font-weight: 600;
-        padding: 0.6rem 1rem;
-        transition: transform 0.1s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out;
-    }
-
-    .category-action-button:hover {
-        background-color: #f8fbff;
-        color: #0b5ed7;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 14px rgba(13, 110, 253, 0.16);
-    }
-
-    .category-action-button:focus {
-        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.18);
-    }
-
     .category-table thead tr {
         background-color: #f8f9fb;
         border-bottom: 1px solid #e9ecef;
@@ -57,7 +35,7 @@
 <div id="indexPage">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="mb-0">Categories</h1>
-        <button type="button" class="btn category-action-button d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-dark btn-add d-inline-flex align-items-center gap-2"
                 data-toggle="create-category-modal"
                 data-bs-target="#createCategoryModal" data-url="@Url.Action("Create", "Category")">
             <i class="bi bi-plus-lg"></i> Add Category

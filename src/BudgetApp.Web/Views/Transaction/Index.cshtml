@@ -29,7 +29,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="mb-0">Transaction History</h1>
 
-        <button type="button" class="btn transaction-action-button d-inline-flex align-items-center gap-2"
+        <button type="button" class="btn btn-dark btn-add d-inline-flex align-items-center gap-2"
                 data-toggle="create-transaction-modal"
                 data-bs-target="#createTransactionModal"
                 data-url="@Url.Action("Create", "Transaction")">
@@ -163,28 +163,6 @@
 <style>
     .transaction-table {
         background-color: #ffffff;
-    }
-
-    .transaction-action-button {
-        background: #ffffff;
-        color: #0d6efd;
-        border: 1px solid #d8e6ff;
-        border-radius: 999px;
-        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.12);
-        font-weight: 600;
-        padding: 0.6rem 1rem;
-        transition: transform 0.1s ease-in-out, box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out;
-    }
-
-    .transaction-action-button:hover {
-        background-color: #f8fbff;
-        color: #0b5ed7;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 14px rgba(13, 110, 253, 0.16);
-    }
-
-    .transaction-action-button:focus {
-        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.18);
     }
 
     .transaction-table thead tr {
