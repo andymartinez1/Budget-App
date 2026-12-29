@@ -78,6 +78,7 @@ public class TransactionController : Controller
 
         // Set paged items
         transactionVm.Transactions = transactions
+            .OrderByDescending(t => t.Date)
             .Skip((currentPage - 1) * pageSize)
             .Take(pageSize)
             .ToList();
