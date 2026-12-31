@@ -250,16 +250,33 @@ body:has(.home-card) {
     }
 }
 
-.theme-toggle {
+.theme-toggle .dropdown-toggle {
     --bs-btn-bg: #102d40;
     --bs-btn-color: #5eead4;
+    --bs-btn-border-color: #ffffff38;
     --bs-btn-hover-bg: #20495c;
     --bs-btn-hover-color: white;
+    --bs-btn-active-bg: #20495c;
+    --bs-btn-active-color: #5eead4;
     --bs-btn-focus-shadow-rgb: 94, 234, 212;
-    border-radius: 50%;
-    width: 2.5rem;
-    height: 2.5rem;
-    padding: 0;
+}
+
+.theme-toggle .dropdown-menu {
+    --bs-dropdown-bg: #102439;
+    --bs-dropdown-border-color: #ffffff24;
+    --bs-dropdown-link-color: #eaf4ff;
+    --bs-dropdown-link-hover-bg: #ffffff12;
+    --bs-dropdown-link-active-bg: #20495c;
+    min-width: 11rem;
+}
+
+.theme-toggle [aria-pressed="true"] {
+    color: #5eead4;
+    background: #5eead41a;
+}
+
+.theme-toggle [aria-pressed="false"] .bi-check-lg {
+    visibility: hidden;
 }
 
 .app-navbar .theme-toggle {
@@ -278,11 +295,6 @@ body:has(.home-card) {
     position: absolute;
     top: 1rem;
     right: 1rem;
-}
-
-html:not([data-bs-theme="dark"]) .theme-toggle .bi-sun-fill,
-html[data-bs-theme="dark"] .theme-toggle .bi-moon-stars-fill {
-    display: none;
 }
 
 html[data-bs-theme="dark"] {

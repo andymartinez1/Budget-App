@@ -1,29 +1,44 @@
 (() => {
-    const root = document.documentElement;
     const key = "budgetapp-theme";
-    let theme;
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
+    let theme = "system";
     try {
-        theme = localStorage.getItem(key);
-    } catch {
-        // Storage may be disabled.
-    }
-    if (theme !== "dark" && theme !== "light") {
-        theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    }
-    root.dataset.bsTheme = theme;
+        const saved = localStorage.getItem(key);
+        if (saved === "light" || saved === "dark") theme = saved;
+    } catch { /* Storage may be disabled. */ }
 
+    function applyTheme() {
+        const preferred = system.matches ? "dark" : "light";
+        document.documentElement.dataset.bsTheme = theme === "system" ? preferred : theme;
+    }
+
+    applyTheme();
+    system.addEventListener("change", applyTheme);
     document.addEventListener("DOMContentLoaded", () => {
-        const button = document.querySelector(".theme-toggle");
-        button.setAttribute("aria-pressed", String(theme === "dark"));
-        button.addEventListener("click", () => {
-            theme = theme === "dark" ? "light" : "dark";
-            root.dataset.bsTheme = theme;
-            button.setAttribute("aria-pressed", String(theme === "dark"));
-            try {
-                localStorage.setItem(key, theme);
-            } catch {
-                // The toggle still works for this page.
+        const menu = document.querySelector(".theme-toggle");
+        const toggle = menu.querySelector(".dropdown-toggle");
+        const options = menu.querySelectorAll(".dropdown-item");
+
+        function updateMenu() {
+            for (const option of options) {
+                option.setAttribute("aria-pressed", String(option.value === theme));
+                if (option.value === theme) {
+                    toggle.firstElementChild.className = option.firstElementChild.className;
+                    toggle.setAttribute("aria-label", "Color theme, " + theme);
+                }
             }
-        });
+        }
+
+        updateMenu();
+        for (const option of options) {
+            option.addEventListener("click", () => {
+                theme = option.value;
+                applyTheme();
+                updateMenu();
+                try {
+                    localStorage.setItem(key, theme);
+                } catch { /* Keep the selection for this page. */ }
+            });
+        }
     });
 })();
