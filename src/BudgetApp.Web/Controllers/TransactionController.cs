@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace BudgetApp.Controllers;
 
 [Authorize]
-public class TransactionController : Controller
+public class TransactionController : ToastController
 {
     private readonly ICategoryService _categoryService;
     private readonly ILogger<TransactionController> _logger;
@@ -123,17 +123,16 @@ public class TransactionController : Controller
         [Bind("TransactionId, Name, Date, Amount, CategoryId")] TransactionViewModel transactionVm
     )
     {
-        var created = await _transactionService.AddAsync(transactionVm);
-
-        if (created == null)
+        if (!ModelState.IsValid)
         {
-            var categories = await _categoryService.GetAllAsync();
-            transactionVm.SetCategories(categories);
-            ModelState.AddModelError(string.Empty, "Unable to create transaction. Try again.");
+            transactionVm.SetCategories(await _categoryService.GetAllAsync());
             return PartialView("_CreateModalPartial", transactionVm);
         }
 
-        return Created();
+        var saved = await _transactionService.AddAsync(transactionVm);
+        return saved is null
+            ? SaveFailed("Unable to create the transaction. Please try again.")
+            : Saved("Transaction created successfully.");
     }
 
     [HttpGet]
@@ -156,21 +155,16 @@ public class TransactionController : Controller
             TransactionViewModel transactionVm
     )
     {
-        var transactionToUpdate = await _transactionService.GetByIdAsync(id);
-        transactionToUpdate.Id = id;
-        transactionToUpdate.Name = transactionVm.Name;
-        transactionToUpdate.Amount = transactionVm.Amount;
-        transactionToUpdate.Category = transactionVm.Category;
-        transactionToUpdate.Date = transactionVm.Date;
-        transactionToUpdate.CategoryId = transactionVm.CategoryId;
+        if (!ModelState.IsValid)
+        {
+            transactionVm.SetCategories(await _categoryService.GetAllAsync());
+            return PartialView("_EditModalPartial", transactionVm);
+        }
 
-        await _transactionService.UpdateAsync(id, transactionVm);
-
-        return CreatedAtAction(
-            nameof(Details),
-            new { id = transactionToUpdate.Id },
-            transactionToUpdate
-        );
+        var saved = await _transactionService.UpdateAsync(id, transactionVm);
+        return saved is null
+            ? SaveFailed("Unable to update the transaction. Please try again.")
+            : Saved("Transaction updated successfully.");
     }
 
     [HttpGet]
@@ -195,7 +189,11 @@ public class TransactionController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        await _transactionService.DeleteAsync(id);
+        var result = await _transactionService.DeleteAsync(id);
+        if (result.Succeeded)
+            TempData["Success"] = "Transaction deleted successfully.";
+        else
+            TempData["Error"] = result.ErrorMessage ?? "Unable to delete the transaction.";
 
         return RedirectToAction(nameof(Index));
     }

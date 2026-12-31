@@ -1,4 +1,5 @@
-﻿using BudgetApp.Entities;
+using BudgetApp.ServiceContracts.DTO;
+using BudgetApp.Entities;
 using BudgetApp.Models;
 using BudgetApp.UnitTests.Helpers;
 using Microsoft.AspNetCore.Mvc;
@@ -49,7 +50,9 @@ public class CategoryControllerTests
         var categoryVm = new CategoryViewModel { Name = "New Category" };
 
         // Act
+        catMock.Setup(s => s.AddAsync(categoryVm)).ReturnsAsync(new Category());
         var result = await controller.Create(categoryVm);
+        Assert.Equal("Category created successfully.", controller.TempData["Success"]);
 
         // Assert
         var redirectResult = Assert.IsType<RedirectToActionResult>(result);
@@ -93,23 +96,19 @@ public class CategoryControllerTests
     }
 
     [Fact]
-    public async Task Edit_Post_ValidModel_UpdatesAndReturnsCreatedAtAction()
+    public async Task Edit_Post_ValidModel_SetsSuccessToast()
     {
         // Arrange
         var (controller, catMock, _) = UnitTestsHelper.CreateCategoryControllerWithMocks();
         var category = UnitTestsHelper.GetTestCategory();
         var categoryVm = new CategoryViewModel { CategoryId = category.Id, Name = "Updated Name" };
 
-        catMock.Setup(s => s.GetByIdAsync(category.Id)).ReturnsAsync(category);
+        catMock.Setup(s => s.UpdateAsync(category.Id, categoryVm)).ReturnsAsync(category);
 
-        // Act
         var result = await controller.Edit(category.Id, categoryVm);
 
-        // Assert
-        var createdResult = Assert.IsType<CreatedAtActionResult>(result);
-        Assert.Equal("Index", createdResult.ActionName);
-        var returned = Assert.IsType<Category>(createdResult.Value);
-        Assert.Equal("Updated Name", returned.Name);
+        Assert.IsType<RedirectToActionResult>(result);
+        Assert.Equal("Category updated successfully.", controller.TempData["Success"]);
         catMock.Verify(s => s.UpdateAsync(category.Id, categoryVm), Times.Once);
     }
 
@@ -159,7 +158,9 @@ public class CategoryControllerTests
         var categoryId = 42;
 
         // Act
+        catMock.Setup(s => s.DeleteAsync(categoryId)).ReturnsAsync(DeleteResult.Success());
         var result = await controller.DeleteConfirmed(categoryId);
+        Assert.Equal("Category deleted successfully.", controller.TempData["Success"]);
 
         // Assert
         var redirectResult = Assert.IsType<RedirectToActionResult>(result);

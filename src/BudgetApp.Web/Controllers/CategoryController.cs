@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace BudgetApp.Controllers;
 
 [Authorize]
-public class CategoryController : Controller
+public class CategoryController : ToastController
 {
     private readonly ICategoryService _categoryService;
     private readonly ILogger<CategoryController> _logger;
@@ -55,14 +55,15 @@ public class CategoryController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("CategoryId,Name")] CategoryViewModel categoryVm)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            await _categoryService.AddAsync(categoryVm);
-
-            return RedirectToAction(nameof(Index));
+            return PartialView("_CreateCategoryModalPartial", categoryVm);
         }
 
-        return PartialView("_CreateCategoryModalPartial", categoryVm);
+        var saved = await _categoryService.AddAsync(categoryVm);
+        return saved is null
+            ? SaveFailed("Unable to create the category. Please try again.")
+            : Saved("Category created successfully.");
     }
 
     // GET: Category/Edit/5
@@ -84,14 +85,14 @@ public class CategoryController : Controller
     )
     {
         if (!ModelState.IsValid)
+        {
             return PartialView("_EditCategoryModalPartial", categoryVm);
+        }
 
-        var categoryToUpdate = await _categoryService.GetByIdAsync(id);
-        categoryToUpdate.Name = categoryVm.Name;
-
-        await _categoryService.UpdateAsync(id, categoryVm);
-
-        return CreatedAtAction(nameof(Index), new { id = categoryToUpdate.Id }, categoryToUpdate);
+        var saved = await _categoryService.UpdateAsync(id, categoryVm);
+        return saved is null
+            ? SaveFailed("Unable to update the category. Please try again.")
+            : Saved("Category updated successfully.");
     }
 
     // GET: Category/Delete/5
@@ -110,7 +111,11 @@ public class CategoryController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        await _categoryService.DeleteAsync(id);
+        var result = await _categoryService.DeleteAsync(id);
+        if (result.Succeeded)
+            TempData["Success"] = "Category deleted successfully.";
+        else
+            TempData["Error"] = result.ErrorMessage ?? "Unable to delete the category.";
 
         return RedirectToAction(nameof(Index));
     }

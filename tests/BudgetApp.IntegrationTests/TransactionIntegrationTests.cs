@@ -1,5 +1,4 @@
 ﻿using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace BudgetApp.IntegrationTests;
@@ -29,12 +28,10 @@ public class TransactionIntegrationTests : IClassFixture<CustomWebApplicationFac
     }
 
     [Fact]
-    public async Task Post_TransactionCreate_ReturnsCreated_WhenAuthenticated()
+    public async Task Post_TransactionCreate_ShowsSuccess_WhenAuthenticated()
     {
         // Arrange
-        var client = _factory.CreateClient(
-            new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }
-        );
+        using var client = await _factory.CreateFormClientAsync();
 
         // We need a category first for the foreign key
         var categoryData = new Dictionary<string, string> { { "Name", "TxCategory" } };
@@ -42,12 +39,12 @@ public class TransactionIntegrationTests : IClassFixture<CustomWebApplicationFac
             "/Category/Create",
             new FormUrlEncodedContent(categoryData)
         );
-        // catResponse.EnsureSuccessStatusCode(); // Removed because it might be a redirect
+        Assert.Equal(HttpStatusCode.Redirect, catResponse.StatusCode);
 
         var formData = new Dictionary<string, string>
         {
             { "Name", "IntegrationTestTx" },
-            { "Amount", "100.00" },
+            { "Amount", "-100.00" },
             { "Date", DateTime.Now.ToString("yyyy-MM-dd") },
             { "CategoryId", "1" }, // In memory DB usually starts IDs from 1
         };
@@ -57,13 +54,18 @@ public class TransactionIntegrationTests : IClassFixture<CustomWebApplicationFac
         var response = await client.PostAsync("/Transaction/Create", content);
 
         // Assert
-        // Let's be more flexible: if it redirects, it means it succeeded (redirect to Index)
-        // or if it returns Created (201)
-        Assert.True(
-            response.StatusCode == HttpStatusCode.Created
-                || response.StatusCode == HttpStatusCode.Redirect
-                || response.StatusCode == HttpStatusCode.Found,
-            $"Expected Created, Redirect or Found but got {response.StatusCode}"
-        );
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Contains("Transaction created successfully.", await client.GetStringAsync("/Transaction"));
+    }
+
+    [Fact]
+    public async Task DeleteMissingTransaction_ShowsErrorAfterRedirect()
+    {
+        using var client = await _factory.CreateFormClientAsync();
+        var response = await client.PostAsync("/Transaction/Delete/999999", null);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var html = await client.GetStringAsync(response.Headers.Location);
+        Assert.Contains("Transaction not found.", html);
+        Assert.DoesNotContain("Transaction deleted successfully.", html);
     }
 }

@@ -1,0 +1,15 @@
+@{
+    var error = TempData["Error"] as string;
+    var message = error ?? TempData["Success"] as string;
+    var color = error is null ? "success" : "danger";
+    var icon = error is null ? "check-circle-fill" : "exclamation-circle-fill";
+}
+
+<div class="toast bg-body text-body border-0 shadow rounded-4" role="@(error is null ? "status" : "alert")"
+     data-bs-delay="@(error is null ? 3500 : 6000)">
+    <div class="toast-body d-flex align-items-center gap-3 p-3">
+        <i class="bi bi-@icon text-@color fs-5" aria-hidden="true"></i>
+        <span>@message</span>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+</div>

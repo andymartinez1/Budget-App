@@ -19,7 +19,7 @@ public class CategoryService : ICategoryService
         _context = context;
     }
 
-    public async Task<Category> AddAsync(CategoryViewModel categoryVm)
+    public async Task<Category?> AddAsync(CategoryViewModel categoryVm)
     {
         var category = new Category { Name = categoryVm.Name };
 
@@ -32,12 +32,12 @@ public class CategoryService : ICategoryService
         catch (DbUpdateConcurrencyException e)
         {
             _logger.LogWarning(e, "Concurrency conflict while adding category.");
-            return category;
+            return null;
         }
         catch (DbUpdateException e)
         {
             _logger.LogError(e, "Database update failed while adding category.");
-            return category;
+            return null;
         }
 
         _logger.LogInformation("Category '{Name}' created.", category.Name);
@@ -61,7 +61,7 @@ public class CategoryService : ICategoryService
         return category;
     }
 
-    public async Task<Category> UpdateAsync(int id, CategoryViewModel vm)
+    public async Task<Category?> UpdateAsync(int id, CategoryViewModel vm)
     {
         var category = await _context.Categories.FindAsync(id);
 
@@ -85,12 +85,12 @@ public class CategoryService : ICategoryService
         catch (DbUpdateConcurrencyException e)
         {
             _logger.LogWarning(e, "Concurrency conflict while updating category.");
-            return category;
+            return null;
         }
         catch (DbUpdateException e)
         {
             _logger.LogError(e, "Database update failed while updating category.");
-            return category;
+            return null;
         }
 
         _logger.LogInformation("Category '{Name}' updated.", category.Name);

@@ -19,7 +19,7 @@ public class TransactionService : ITransactionService
         _context = context;
     }
 
-    public async Task<Transaction> AddAsync(TransactionViewModel transactionVm)
+    public async Task<Transaction?> AddAsync(TransactionViewModel transactionVm)
     {
         var transaction = new Transaction
         {
@@ -38,12 +38,12 @@ public class TransactionService : ITransactionService
         catch (DbUpdateConcurrencyException e)
         {
             _logger.LogWarning(e, "Concurrency conflict while adding transaction.");
-            return transaction;
+            return null;
         }
         catch (DbUpdateException e)
         {
             _logger.LogError(e, "Database update failed while adding transaction.");
-            return transaction;
+            return null;
         }
 
         _logger.LogInformation(
@@ -91,7 +91,7 @@ public class TransactionService : ITransactionService
         return transaction;
     }
 
-    public async Task<Transaction> UpdateAsync(int id, TransactionViewModel vm)
+    public async Task<Transaction?> UpdateAsync(int id, TransactionViewModel vm)
     {
         var transaction = await _context.Transactions.FindAsync(id);
 
@@ -118,12 +118,12 @@ public class TransactionService : ITransactionService
         catch (DbUpdateConcurrencyException e)
         {
             _logger.LogWarning(e, "Concurrency conflict while updating transaction.");
-            return transaction;
+            return null;
         }
         catch (DbUpdateException e)
         {
             _logger.LogError(e, "Database update failed while updating transaction.");
-            return transaction;
+            return null;
         }
 
         _logger.LogInformation("Transaction with ID: {TransactionId} updated.", transaction.Id);

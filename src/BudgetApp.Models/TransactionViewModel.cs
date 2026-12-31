@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BudgetApp.Models;
 
-public class TransactionViewModel
+public class TransactionViewModel : IValidatableObject
 {
     public TransactionViewModel() { }
 
@@ -33,18 +33,23 @@ public class TransactionViewModel
     public string Name { get; set; } = string.Empty;
 
     [DataType(DataType.Currency)]
-    [Range(0.01, (double)decimal.MaxValue)]
     [Required]
     public decimal? Amount { get; set; }
 
     [Display(Name = "Category")]
     public int CategoryId { get; set; }
 
-    public string CategoryType { get; set; }
+    public string? CategoryType { get; set; }
 
-    public Category Category { get; set; }
+    public Category? Category { get; set; }
 
-    public List<SelectListItem> Categories { get; set; }
+    public List<SelectListItem> Categories { get; set; } = [];
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (Amount is > -0.01m and < 0.01m)
+            yield return new ValidationResult("Enter at least one cent of income or expense.", [nameof(Amount)]);
+    }
 
     public void SetCategories(List<Category> categories)
     {

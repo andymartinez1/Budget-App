@@ -1,4 +1,16 @@
 ﻿$(function () {
+        const $toast = $('#toastContainer .toast');
+        function showToast(error) {
+            if (!$toast.length) return;
+            if (error) {
+                $toast.attr('role', 'alert').find('span').text(error);
+                $toast.find('i').attr('class', 'bi bi-exclamation-circle-fill text-danger fs-5');
+            }
+            bootstrap.Toast.getOrCreateInstance($toast[0]).show();
+        }
+
+        if ($toast.find('span').text()) showToast();
+
         function showModal(buttonSelector, placeholder, modalSelector) {
             $(document).on('click', buttonSelector, function () {
                 const url = $(this).data('url');
@@ -11,6 +23,10 @@
 
         function bindModalSave(options) {
             options = options || {};
+            $(document).on('submit', options.modalId + ' form', function (e) {
+                e.preventDefault();
+                $(options.dataSaveSelector).trigger('click');
+            });
             $(document).on('click', options.dataSaveSelector, function (e) {
                 e.preventDefault();
 
@@ -35,23 +51,24 @@
                     data: formData,
                     processData: false,
                     contentType: false,
-                    success: function (response) {
-                        // If server returned a form (validation errors), replace the modal body.
-                        if (/<form[\s>]/i.test(response)) {
-                            $placeholder.html(response);
-                        } else {
-                            $modal.modal('hide');
+                    success: function (response, _, xhr) {
+                        if (xhr.status === 204) {
+                            location.reload();
+                            return;
+                        }
 
-                            // If server returns JSON with partial update info, apply it; otherwise reload.
-                            if (response && typeof response === 'object' && response.partialHtml && response.targetSelector) {
-                                $(response.targetSelector).html(response.partialHtml);
-                            } else {
-                                location.reload();
-                            }
+                        const $result = $(response);
+                        if ($result.is('.toast')) {
+                            showToast($result.find('span').text());
+                        } else if ($result.is('.modal')) {
+                            $modal.find('.modal-body').replaceWith($result.find('.modal-body'));
+                            showToast('Check the highlighted fields and try again.');
+                        } else {
+                            showToast('Unable to confirm the save. Refresh the page.');
                         }
                     },
                     error: function () {
-                        alert('An error occurred while saving. Please try again.');
+                        showToast('Unable to save. Please try again.');
                     },
                     complete: function () {
                         // restore button state

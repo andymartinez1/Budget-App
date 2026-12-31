@@ -1,4 +1,7 @@
-﻿using BudgetApp.Controllers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using BudgetApp.Controllers;
 using BudgetApp.Entities;
 using BudgetApp.Models;
 using BudgetApp.ServiceContracts;
@@ -46,6 +49,9 @@ public class UnitTestsHelper
         var logMock = new Mock<ILogger<CategoryController>>();
 
         var controller = new CategoryController(catMock.Object, logMock.Object);
+        var context = new DefaultHttpContext();
+        controller.ControllerContext = new ControllerContext { HttpContext = context };
+        controller.TempData = new TempDataDictionary(context, Mock.Of<ITempDataProvider>());
         return (controller, catMock, logMock);
     }
 
